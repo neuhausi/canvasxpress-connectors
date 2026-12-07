@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep the live connectors tool out of the search index (Google Search
+       Console "Duplicate without user-selected canonical" on /connectors/). The
+       connectors STORY is indexed via the content pages
+       canvasxpress.org/authenticated-data.html and /cloud.html; this is the
+       interactive app, not an SEO landing page. follow = still crawl its links
+       back to the content pages. -->
+  <meta name="robots" content="noindex,follow">
   <title>Your database → CanvasXpress</title>
 
   <link  href="https://www.canvasxpress.org/dist/canvasXpress.css" rel="stylesheet" type="text/css">
