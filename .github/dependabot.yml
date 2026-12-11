@@ -1,0 +1,26 @@
+# Dependabot configuration — https://docs.github.com/code-security/dependabot
+# Keeps dependencies patched and surfaces vulnerable transitive pins.
+version: 2
+updates:
+  # Python deps (pyproject.toml at the repo root)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      python-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # GitHub Actions used by ci.yml / release.yml / issue-triage.yml
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        update-types:
+          - "minor"
+          - "patch"
