@@ -24,13 +24,25 @@
     legend { font-size: 13px; color: #555; padding: 0 6px; }
     label { display: inline-block; min-width: 90px; }
     input, select, button, textarea { padding: 6px 8px; font: inherit; }
-    input[type=text], input[type=password], textarea { width: 340px; }
+    input[type=text], input[type=password], textarea { width: 340px; max-width: 100%; box-sizing: border-box; }
     textarea { vertical-align: top; height: 48px; font-family: ui-monospace, monospace; }
     .row { margin: 6px 0; }
     #who { color: #1f9d63; font-size: 14px; }
     #status { color: #555; margin: 10px 0; }
     #status.error { color: #b00020; white-space: pre-wrap; }
     .hidden { display: none; }
+    /* A fieldset will not shrink below its content unless told to. */
+    fieldset { min-width: 0; }
+    code { overflow-wrap: anywhere; }
+    /* The empty 900px canvas must not widen the page before the first chart. */
+    #cx { max-width: 100%; height: auto; }
+    /* Phones: labels above full-width fields, smaller page margin. */
+    @media (max-width: 600px) {
+      body { margin: 12px; }
+      label { display: block; min-width: 0; margin-bottom: 2px; }
+      input[type=text], input[type=password], textarea, select { width: 100%; box-sizing: border-box; }
+      button { margin-top: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -367,6 +379,7 @@
         .then(loadSources).then(function () { setStatus("Deleted " + name); });
     });
 
+    var charted = false;
     document.getElementById("load").addEventListener("click", function () {
       var name = document.getElementById("source").value;
       if (!name) { setStatus("Register and select a source first.", true); return; }
@@ -374,6 +387,20 @@
       fetch(api("/api/data?source=") + encodeURIComponent(name))
         .then(function (r) { return r.ok ? r.json() : asError(r); })
         .then(function (data) {
+          // Remove the previous chart first: creating a second one on the same
+          // canvas draws it at the wrong scale on high-density screens.
+          if (charted && CanvasXpress.destroy) { CanvasXpress.destroy("cx"); }
+          charted = true;
+          // Size the canvas to the page (900x500 at most) so the chart fits a
+          // phone or a tablet in portrait instead of overflowing.
+          var canvas = document.getElementById("cx");
+          if (canvas) {
+            var chartWidth = Math.max(240, Math.min(900, Math.floor(document.body.clientWidth)));
+            canvas.width = chartWidth;
+            canvas.height = Math.round(chartWidth * 500 / 900);
+            canvas.style.width = "";
+            canvas.style.height = "";
+          }
           new CanvasXpress("cx", data, {
             graphType: "Bar", title: "From your database",
             xAxisTitle: "Sample", yAxisTitle: "Value", graphOrientation: "vertical"
